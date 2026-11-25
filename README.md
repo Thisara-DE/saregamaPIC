@@ -69,16 +69,24 @@ replace the reviewed copy.
 - Original and Digital viewer modes.
 - Transposition across all 12 keys using Concert/Alto scale pairs.
 - Automatic nearest-octave placement plus manual octave adjustment.
+- Instrument profiles (Alto Saxophone and bamboo flutes in every key): switching
+  instrument keeps the song's concert key and shows that instrument's fingerings.
 - Original photographs stored without resizing or rewriting.
 
 ## Project status
 
-SaReGaMaPic has completed **Phase 3**: capture, gallery, recognition, correction,
-digital viewing, and sargam transposition are built and working. **Phase 3.4 is
-complete**: Google login, revocable server-side sessions, per-user ownership
-isolation, abuse controls, and the security release gates are built and verified.
-**Phase 3.5 is in progress**: immutable recognition runs, corrected revisions, and
-private evaluation metrics form the recognition-learning foundation.
+SaReGaMaPic is in production as an invite-only app.
+
+- **Phase 3** is complete: capture, gallery, recognition, correction, digital
+  viewing, and sargam transposition are built and working.
+- **Phase 3.4** is complete: Google login, revocable server-side sessions,
+  per-user ownership isolation, abuse controls, and the security release gates are
+  built and verified.
+- **Phase 3.5** is in progress: immutable recognition runs, corrected revisions, and
+  private evaluation metrics form the recognition-learning foundation, and a
+  measured baseline guides which recognition improvements are worth making.
+- **Phase 3.6** is complete: instrument profiles for the Alto Saxophone and bamboo
+  flutes.
 
 **Phase 4 — Western notation** will add a third viewer mode that converts reviewed
 sargam into readable Western staff notation and follows the same key selector. Before
