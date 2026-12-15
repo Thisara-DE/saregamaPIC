@@ -48,6 +48,12 @@ RUN apt-get update \
     && useradd --uid 10001 --gid 10001 --create-home \
        --home-dir /home/appuser --shell /usr/sbin/nologin appuser
 
+# The base image's system pip vendors its own msgpack and urllib3, which the
+# Trivy gate scans. The server never runs pip, but a newer pip is the only way
+# to move those vendored copies: 26.3.1 vendors msgpack 1.2.4 (CVE-2026-114613,
+# GHSA-6v7p-g79w-8964) and urllib3 2.8.0 (CVE-2026-97687 / CVE-2026-97689).
+RUN python -m pip install --no-cache-dir --upgrade pip==26.3.1
+
 WORKDIR /app/backend
 # Copy the ready-made virtualenv (no uv binary in this image). Same base image +
 # same path means the venv's interpreter symlinks and shebangs stay valid.
