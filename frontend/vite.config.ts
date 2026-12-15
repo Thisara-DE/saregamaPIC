@@ -142,7 +142,10 @@ export default defineConfig({
     }),
   ],
   server: {
-    host: true, // listen on LAN so phone/tablet can reach the dev server
+    // localhost only by default. VITE_LAN=1 (scripts\dev.ps1 -Lan) listens on
+    // every interface so a phone/tablet can reach the dev server; that also
+    // exposes the /api proxy (the local backend) to the whole network.
+    host: process.env.VITE_LAN === "1" ? true : undefined,
     https: httpsConfig,
     proxy: {
       // One rule: everything under /api goes to FastAPI. No CORS needed.
