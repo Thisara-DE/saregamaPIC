@@ -17,20 +17,6 @@
 #   image's bundled setuptools 70.3.0.
 CVE-2025-47273
 #
-# GHSA-6v7p-g79w-8964 -- msgpack < 1.2.1: out-of-bounds read / crash when an
-#   Unpacker is REUSED after an unpack error. Exploitable only when code
-#   deserializes untrusted msgpack through a reused Unpacker. The application
-#   never imports msgpack; this is pip's VENDORED copy (pip 26.2.1 bundles
-#   msgpack 1.1.2), used only by pip's own on-disk cache at install time. It
-#   cannot be upgraded independently of pip, and the running server never
-#   executes pip. Unreachable at runtime.
-GHSA-6v7p-g79w-8964
-#
-# CVE-2026-97687 / CVE-2026-97689 -- urllib3 2.7.0 (both HIGH, fixed in 2.8.0):
-#   HTTPS-proxy TLS configuration override; unbounded memory in the chunk parser.
-#   Both are urllib3 CLIENT behaviours. This is pip's VENDORED copy (pip 26.2.1's
-#   vendor.txt pins 2.7.0; pip's main branch still does). The application's HTTP
-#   client is httpx, urllib3 is absent from uv.lock, and the running server never
-#   executes pip. No pip release carries the fix yet, so it cannot be upgraded.
-CVE-2026-97687
-CVE-2026-97689
+# Retired 2026-12-15: GHSA-6v7p-g79w-8964 (msgpack) and CVE-2026-97687 /
+# CVE-2026-97689 (urllib3), pip's vendored copies. The runtime stage now
+# upgrades pip to 26.3.1, which vendors msgpack 1.2.4 and urllib3 2.8.0.
