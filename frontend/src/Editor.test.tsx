@@ -343,6 +343,11 @@ describe("EditorPage photo pane", () => {
   it("zooms the photo with the buttons and stops at both bounds", async () => {
     renderAt("/songs/abc123/pages/1/edit");
     await screen.findByDisplayValue("S R_ M^ S'");
+    // Flush pending passive effects first. The new-page effect resets zoom to
+    // fitted when scanId arrives; under CI load it could still be queued here,
+    // and React would then run it just before the click's update, undoing the
+    // zoom (seen as a flaky "Unable to find 150%").
+    await act(async () => {});
     const photo = screen.getByRole("img", { name: /Page 1 of/ });
     const zoomIn = screen.getByRole("button", { name: "Zoom in" });
     const zoomOut = screen.getByRole("button", { name: "Zoom out" });
