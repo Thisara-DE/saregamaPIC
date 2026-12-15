@@ -1,16 +1,16 @@
 name: Deploy a tested commit to Railway and prove it is serving
 description: >-
   Stamps the commit sha into the build, runs `railway up`, then polls
-  /api/health until the live container reports that exact sha. Shared by
-  Deploy Dev and the UAT/Production promotion so the three environments can
-  never drift in how "deployed" is verified (review finding F32).
+  /api/health until the live container reports that exact sha (review
+  finding F32). Used by Deploy Production; kept as an action so a future
+  environment would verify "deployed" the same way.
 
 inputs:
   commit_sha:
     description: The full sha being deployed; must equal the checked-out tree.
     required: true
   environment_label:
-    description: Human label for log lines (Dev / UAT / Production).
+    description: Human label for log lines (Production).
     required: true
   app_url:
     description: Public base URL of the environment.

@@ -1,0 +1,73 @@
+name: Deploy Production
+
+# Flow: work locally -> open a PR (CI runs) -> merge to main -> CI runs again on
+# main -> this workflow deploys that exact commit to Production.
+#
+# The `production` GitHub Environment carries the gate: while it lists a
+# required reviewer, every deploy waits for one "Approve and deploy" click in
+# the Actions tab. Removing that reviewer makes a green merge deploy on its own,
+# with no change to this file.
+#
+# workflow_dispatch redeploys any commit already on main (a retry or a
+# rollback). It skips the CI check, so pick a commit whose CI run was green.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: Full commit SHA on main to deploy (a retry or a rollback)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: railway-production
+  # Never kill a deploy that is already uploading. GitHub keeps one pending run
+  # per group, so a newer merge replaces an older one still waiting for approval.
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+          (github.event.workflow_run.conclusion == 'success' &&
+           github.event.workflow_run.event == 'push') }}
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.APP_URL }}
+    env:
+      COMMIT_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.commit_sha || github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.COMMIT_SHA }}
+          fetch-depth: 0
+      - name: Refuse a commit that is not on main
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$COMMIT_SHA" origin/main; then
+            echo "::error::$COMMIT_SHA is not on main; only merged commits deploy to Production."
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Railway CLI
+        run: npm install --global @railway/cli
+      # Stamp -> railway up -> poll /api/health until it reports this exact sha.
+      - uses: ./.github/actions/railway-deploy
+        with:
+          commit_sha: ${{ env.COMMIT_SHA }}
+          environment_label: Production
+          app_url: ${{ vars.APP_URL }}
+          railway_token: ${{ secrets.RAILWAY_TOKEN }}
+          railway_project_id: ${{ vars.RAILWAY_PROJECT_ID }}
+          railway_service_id: ${{ vars.RAILWAY_SERVICE_ID }}
+          railway_environment_id: ${{ vars.RAILWAY_ENVIRONMENT_ID }}
